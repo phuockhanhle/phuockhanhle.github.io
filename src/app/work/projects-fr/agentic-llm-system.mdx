@@ -1,0 +1,40 @@
+---
+title: "Système d'agents LLM pour l'analyse des réseaux sociaux et de l'actualité"
+subtitle: "Meltwater · 2022 – aujourd'hui"
+publishedAt: "2026-06-01"
+summary: "Un agent qui répond aux questions des analystes sur les données sociales et médias : compréhension de la requête, recherche, raisonnement en plusieurs étapes et appels d'outils structurés, avec un cadre d'évaluation qui vérifie chaque étape."
+images:
+  - "/images/projects/agent-harness.png"
+  - "/images/projects/agent-eval.png"
+---
+
+## Contexte
+
+Chez Meltwater (ex-Linkfluence), je construis des systèmes d'agents LLM qui répondent à des questions sur les réseaux sociaux et la couverture médiatique. Une question passe par la compréhension de la requête, la recherche, plusieurs étapes de raisonnement et l'exécution structurée d'outils avant que l'agent ne rédige sa réponse.
+
+## Le harnais
+
+L'essentiel du travail se situe dans le harnais autour du modèle plutôt que dans le prompt :
+
+- **Gestion du contexte sur système de fichiers** : l'agent conserve son contexte de travail dans un système de fichiers qu'il peut lire et écrire, au lieu de tout porter dans le prompt.
+- **Skills modulaires** : les capacités sont regroupées en skills, chargées seulement quand une tâche en a besoin.
+- **Chargement dynamique des instructions** : l'agent reçoit les instructions utiles à l'étape en cours.
+- **Orchestration structurée des outils** : les appels d'outils sont typés et validés (PydanticAI, Pydantic), ce qui rend les échecs explicites.
+
+## Évaluation
+
+Un agent peut atteindre une bonne réponse par un mauvais chemin, ou une mauvaise réponse par des étapes presque toutes correctes. J'ai construit des jeux de données et des benchmarks d'évaluation qui notent trois niveaux :
+
+- **Exécution des outils** : le bon outil a-t-il été appelé, avec les bons arguments ? Vérifié par des évaluateurs déterministes.
+- **Raisonnement intermédiaire** : les étapes sont-elles cohérentes ? Noté par LLM-as-a-judge.
+- **Qualité de bout en bout** : la réponse finale est-elle juste et utile ?
+
+Les exécutions sont tracées dans Langfuse, où se fait aussi l'analyse des échecs.
+
+## Mise en production
+
+Les workflows d'agents sont servis par des services FastAPI écrits avec Pydantic et Python asynchrone, déployés avec Docker sur Kubernetes (AKS) via une CI/CD GitHub Actions. J'ai aussi travaillé sur la latence et le passage à l'échelle de ces pipelines LLM en production.
+
+## Stack
+
+PydanticAI · FastAPI · Pydantic · asyncio · Langfuse · Elasticsearch · Docker · Kubernetes (AKS) · GitHub Actions

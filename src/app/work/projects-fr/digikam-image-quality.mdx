@@ -1,0 +1,27 @@
+---
+title: "Qualité esthétique des images dans digiKam"
+subtitle: "KDE · Google Summer of Code 2021 et 2022"
+publishedAt: "2022-09-01"
+summary: "Des modèles de deep learning pour évaluer la qualité esthétique des images, développés lors de deux Google Summer of Code et intégrés à l'Image Quality Sorter de digiKam."
+link: "https://github.com/phuockhanhle/iqs-digikam"
+images:
+  - "/images/projects/digikam-iqs.png"
+---
+
+## Contexte
+
+digiKam est le gestionnaire de photos open source de KDE. Son **Image Quality Sorter** aide les photographes à trier de grandes collections selon leur qualité. Au cours de deux Google Summer of Code (2021 et 2022), j'ai développé des modèles de deep learning pour l'**évaluation de la qualité esthétique des images** et je les ai intégrés à cette fonctionnalité.
+
+## Approche
+
+- Point de départ : des **modèles d'images pré-entraînés**.
+- Comparaison de deux stratégies : **fine-tuning du modèle pré-entraîné**, et **entraînement d'une tête de classification sur un encodeur gelé**.
+- Intégration des modèles obtenus dans l'Image Quality Sorter de digiKam.
+
+## Liens
+
+- Code : [github.com/phuockhanhle/iqs-digikam](https://github.com/phuockhanhle/iqs-digikam)
+
+## Stack
+
+PyTorch · CNN · transfer learning

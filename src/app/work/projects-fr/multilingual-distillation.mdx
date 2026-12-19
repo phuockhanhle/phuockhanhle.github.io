@@ -1,0 +1,26 @@
+---
+title: "Distillation d'un classifieur hiérarchique multilingue"
+subtitle: "Meltwater · entraînement de modèles"
+publishedAt: "2025-06-01"
+summary: "Un modèle enseignant XLM-RoBERTa-base pour la classification hiérarchique multilingue de textes, distillé en plusieurs étapes vers un modèle élève compact entraîné de zéro."
+images:
+  - "/images/projects/distillation.png"
+---
+
+## Contexte
+
+Classer de grands volumes de textes multilingues dans une hiérarchie de labels avec un transformer complet est précis mais coûteux. J'ai entraîné un enseignant performant puis je l'ai distillé dans un élève beaucoup plus petit.
+
+## Enseignant
+
+Un modèle **XLM-RoBERTa-base** fine-tuné pour la classification hiérarchique multilingue de textes.
+
+## Élève
+
+- Un **élève compact entraîné de zéro**, sans partir d'un checkpoint pré-entraîné.
+- **Plusieurs étapes de distillation**, combinant des pertes sur les **logits** et sur l'**attention** de l'enseignant et de l'élève.
+- J'ai implémenté ou modifié l'architecture de l'élève, le calcul des pertes et la boucle d'entraînement, et conçu les expériences.
+
+## Stack
+
+PyTorch · Hugging Face Transformers · XLM-RoBERTa

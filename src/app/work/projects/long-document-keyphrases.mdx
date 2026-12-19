@@ -1,0 +1,23 @@
+---
+title: "Keyphrase extraction for long documents"
+subtitle: "Sinequa · internship, 2022"
+publishedAt: "2022-07-01"
+summary: "A BERT model fine-tuned end to end for keyphrase extraction, extended to long documents and served with ONNX Runtime in Sinequa's production environment."
+images:
+  - "/images/projects/keyphrase.png"
+---
+
+## Overview
+
+During my internship at Sinequa, an enterprise search company, I worked on extracting keyphrases from documents.
+
+## What I did
+
+- **Fine-tuned a pretrained BERT model end to end** for keyphrase extraction.
+- **Extended it to long documents**: the text is split into overlapping passages, each passage is scored, and keyword scores are aggregated at the document level.
+- **Converted the PyTorch models to ONNX** and optimized inference with **ONNX Runtime**.
+- Integrated the models into **Sinequa's production environment**.
+
+## Stack
+
+PyTorch · BERT · ONNX · ONNX Runtime

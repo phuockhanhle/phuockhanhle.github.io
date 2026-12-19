@@ -1,0 +1,40 @@
+---
+title: "Agentic LLM system for social and news analysis"
+subtitle: "Meltwater · 2022 – present"
+publishedAt: "2026-06-01"
+summary: "An agent that answers analysts' questions over social and news data: query understanding, retrieval, multi-step reasoning and structured tool calls, with an evaluation framework that checks every step."
+images:
+  - "/images/projects/agent-harness.png"
+  - "/images/projects/agent-eval.png"
+---
+
+## Overview
+
+At Meltwater (formerly Linkfluence) I build agentic LLM systems that answer questions about social media and news coverage. A question goes through query understanding, retrieval, several reasoning steps and structured tool execution before the agent writes its answer.
+
+## The harness
+
+Most of the work is in the harness around the model rather than in the prompt:
+
+- **Filesystem-based context management**: the agent keeps its working context on a filesystem it can read and write, instead of carrying everything in the prompt.
+- **Modular skills**: capabilities are packaged as skills and loaded only when a task needs them.
+- **Dynamic instruction loading**: the agent receives the instructions relevant to the current step.
+- **Structured tool orchestration**: tool calls are typed and validated (PydanticAI, Pydantic), so failures are explicit.
+
+## Evaluation
+
+An agent can reach a correct answer through a wrong path, or a wrong answer through mostly correct steps. I built evaluation datasets and benchmarks that score three levels:
+
+- **Tool execution**: was the right tool called, with the right arguments? Checked with deterministic evaluators.
+- **Intermediate reasoning**: are the steps sound? Scored with LLM-as-a-judge.
+- **End-to-end quality**: is the final answer correct and useful?
+
+Runs are traced in Langfuse, which is also where failure modes get analyzed.
+
+## Serving
+
+Agent workflows are served by FastAPI services written with Pydantic and asynchronous Python, deployed with Docker on Kubernetes (AKS) through GitHub Actions CI/CD. I also worked on the latency and scalability of these LLM pipelines in production.
+
+## Stack
+
+PydanticAI · FastAPI · Pydantic · asyncio · Langfuse · Elasticsearch · Docker · Kubernetes (AKS) · GitHub Actions

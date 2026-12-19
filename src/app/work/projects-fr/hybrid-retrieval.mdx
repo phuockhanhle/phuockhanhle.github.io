@@ -1,0 +1,23 @@
+---
+title: "Recherche hybride avec reranking"
+subtitle: "Meltwater · recherche pour agents LLM"
+publishedAt: "2026-03-01"
+summary: "Une recherche qui combine vecteurs denses et BM25 sur Elasticsearch, puis réordonne les candidats fusionnés avec Cohere avant de les transmettre à l'agent."
+images:
+  - "/images/projects/hybrid-retrieval.png"
+---
+
+## Contexte
+
+Un agent ne vaut que par les documents qu'il retrouve. J'ai construit une couche de recherche hybride qui combine deux types de recherche et réordonne le résultat.
+
+## Fonctionnement
+
+- **BM25 sur Elasticsearch** capte les correspondances exactes : noms de marques, personnes, hashtags, termes rares.
+- **La recherche dense** capte les documents qui disent la même chose avec d'autres mots.
+- Les deux listes de candidats sont **fusionnées** en un seul ensemble.
+- **Le reranking Cohere** classe cet ensemble selon sa pertinence pour la requête, et les meilleurs résultats vont à l'agent.
+
+## Stack
+
+Elasticsearch · BM25 · embeddings denses · Cohere Rerank · Python

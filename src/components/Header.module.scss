@@ -1,0 +1,98 @@
+@use "./breakpoints.scss" as breakpoints;
+
+.position {
+    transition: transform 220ms ease-out, opacity 220ms ease-out;
+}
+
+.fade {
+    transition: opacity 220ms ease-out;
+}
+
+// display.hideHeaderOnScroll: the header slides away while scrolling down and returns on
+// scroll up. useChromeVisibility sets the attribute on <html>.
+:global(html[data-chrome-hidden="true"]) {
+    .position {
+        transform: translateY(calc(-100% - var(--static-space-16)));
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .fade {
+        opacity: 0;
+    }
+}
+
+.mask {
+    pointer-events: none;
+    backdrop-filter: blur(0.5rem);
+    background: linear-gradient(to bottom, var(--page-background), var(--static-transparent));
+    mask-image: linear-gradient(rgba(0,0,0) 25%, rgba(0, 0, 0, 0) 100%);
+    mask-size: 100% 100%;
+}
+
+@media (max-width: breakpoints.$s) {
+    .position {
+        top: auto;
+        // Clear the home indicator on phones without a home button.
+        bottom: calc(var(--static-space-24) + env(safe-area-inset-bottom, 0px));
+    }
+
+    // The menu bar sits at the bottom on phones, so it slides down instead.
+    :global(html[data-chrome-hidden="true"]) .position {
+        transform: translateY(
+            calc(100% + var(--static-space-24) + env(safe-area-inset-bottom, 0px))
+        );
+    }
+
+    .mask {
+        transform: rotate(180deg);
+        bottom: 0;
+    }
+}
+
+// Reduced motion: the header fades out and back in place instead of sliding.
+@media (prefers-reduced-motion: reduce) {
+    :global(html[data-chrome-hidden="true"]) .position {
+        transform: none;
+    }
+}
+
+:global(html[data-transition="none"]) {
+    .position,
+    .fade {
+        transition: none;
+    }
+}
+
+.language {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--static-space-4);
+  padding: var(--static-space-4) var(--static-space-12);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--neutral-alpha-medium);
+  background: var(--page-background);
+  color: var(--neutral-on-background-strong);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: var(--neutral-alpha-weak);
+  }
+}
+
+.languageCompact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--static-space-4);
+  height: var(--static-space-40);
+  padding: 0 var(--static-space-12);
+  border-radius: var(--radius-m);
+  color: var(--neutral-on-background-strong);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--neutral-alpha-weak);
+  }
+}

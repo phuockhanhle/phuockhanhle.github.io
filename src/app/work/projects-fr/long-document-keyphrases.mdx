@@ -1,0 +1,23 @@
+---
+title: "Extraction de mots-clés sur documents longs"
+subtitle: "Sinequa · stage, 2022"
+publishedAt: "2022-07-01"
+summary: "Un modèle BERT fine-tuné de bout en bout pour l'extraction de mots-clés, étendu aux documents longs et servi avec ONNX Runtime dans l'environnement de production de Sinequa."
+images:
+  - "/images/projects/keyphrase.png"
+---
+
+## Contexte
+
+Pendant mon stage chez Sinequa, éditeur de moteurs de recherche d'entreprise, j'ai travaillé sur l'extraction de mots-clés dans les documents.
+
+## Réalisations
+
+- **Fine-tuning de bout en bout d'un BERT pré-entraîné** pour l'extraction de mots-clés.
+- **Extension aux documents longs** : le texte est découpé en passages chevauchants, chaque passage est noté, et les scores des mots-clés sont agrégés au niveau du document.
+- **Conversion des modèles PyTorch vers ONNX** et optimisation de l'inférence avec **ONNX Runtime**.
+- Intégration des modèles dans **l'environnement de production de Sinequa**.
+
+## Stack
+
+PyTorch · BERT · ONNX · ONNX Runtime

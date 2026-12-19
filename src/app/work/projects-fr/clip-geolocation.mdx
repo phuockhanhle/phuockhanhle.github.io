@@ -1,0 +1,21 @@
+---
+title: "Géolocalisation visuelle de monuments avec CLIP"
+subtitle: "Meltwater · vision par ordinateur"
+publishedAt: "2024-06-01"
+summary: "Recherche texte-image basée sur CLIP pour reconnaître des monuments connus dans les images, intégrée en production aux côtés de l'OCR et de la reconnaissance de logos."
+images:
+  - "/images/projects/clip-geolocation.png"
+---
+
+## Contexte
+
+Les images partagées sur les réseaux sociaux montrent souvent où elles ont été prises. J'ai appliqué la **recherche texte-image basée sur CLIP** pour reconnaître des monuments connus : images et noms de monuments sont projetés dans l'espace commun de CLIP et appariés par similarité.
+
+## Autour du projet
+
+- Travail sur l'**OCR** et la **reconnaissance de logos**.
+- Intégration de ces modèles de vision, dont la géolocalisation CLIP, dans les **pipelines de production**, aux côtés des modèles BERT de classification et de clustering de textes.
+
+## Stack
+
+CLIP · PyTorch

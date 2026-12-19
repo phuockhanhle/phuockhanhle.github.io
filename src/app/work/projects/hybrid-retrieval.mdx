@@ -1,0 +1,23 @@
+---
+title: "Hybrid retrieval with reranking"
+subtitle: "Meltwater · retrieval for LLM agents"
+publishedAt: "2026-03-01"
+summary: "Retrieval that combines dense vectors and Elasticsearch BM25, then reranks the merged candidates with Cohere before they reach the agent."
+images:
+  - "/images/projects/hybrid-retrieval.png"
+---
+
+## Overview
+
+The agents are only as good as the documents they retrieve. I built a hybrid retrieval layer that combines two kinds of search and reranks the result.
+
+## How it works
+
+- **BM25 on Elasticsearch** catches exact matches: brand names, people, hashtags and rare terms.
+- **Dense retrieval** catches documents that say the same thing in different words.
+- The two candidate lists are **merged** into one pool.
+- **Cohere reranking** orders the pool by relevance to the query, and the top results go to the agent.
+
+## Stack
+
+Elasticsearch · BM25 · dense embeddings · Cohere Rerank · Python

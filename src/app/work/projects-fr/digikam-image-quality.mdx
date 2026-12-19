@@ -1,27 +1,60 @@
 ---
-title: "Qualité esthétique des images dans digiKam"
-subtitle: "KDE · Google Summer of Code 2021 et 2022"
+title: "Qualité esthétique des images pour digiKam"
+subtitle: "KDE · Google Summer of Code 2022 (et 2021)"
 publishedAt: "2022-09-01"
-summary: "Des modèles de deep learning pour évaluer la qualité esthétique des images, développés lors de deux Google Summer of Code et intégrés à l'Image Quality Sorter de digiKam."
+summary: "Un détecteur esthétique par deep learning pour l'Image Quality Sorter de digiKam : un problème de régression bruité reformulé en classification à trois classes, un jeu d'entraînement combiné, et un modèle livré en C++. Sur EVA, 83 % de précision contre 39 % pour les détecteurs existants, en plus rapide."
 link: "https://github.com/phuockhanhle/iqs-digikam"
 images:
   - "/images/projects/digikam-iqs.png"
 ---
 
-## Contexte
+## Le problème
 
-digiKam est le gestionnaire de photos open source de KDE. Son **Image Quality Sorter** aide les photographes à trier de grandes collections selon leur qualité. Au cours de deux Google Summer of Code (2021 et 2022), j'ai développé des modèles de deep learning pour l'**évaluation de la qualité esthétique des images** et je les ai intégrés à cette fonctionnalité.
+digiKam est le gestionnaire de photos open source de KDE. Son **Image Quality Sorter** attribue à chaque photo une étiquette (**rejetée**, **en attente** ou **acceptée**) pour aider les photographes à trier de grandes collections. Il reposait sur quatre détecteurs écrits à la main pour le flou, le bruit, l'exposition et la compression. Ils demandaient beaucoup de réglages à l'utilisateur et ne disaient rien de la qualité d'une photo, seulement si elle était abîmée.
 
-## Approche
+Ma proposition pour le Google Summer of Code 2022 : les remplacer par un modèle de deep learning sans réglage. J'ai publié le code de recherche dans [iqs-digikam](https://github.com/phuockhanhle/iqs-digikam) et tenu un journal hebdomadaire du projet.
 
-- Point de départ : des **modèles d'images pré-entraînés**.
-- Comparaison de deux stratégies : **fine-tuning du modèle pré-entraîné**, et **entraînement d'une tête de classification sur un encodeur gelé**.
-- Intégration des modèles obtenus dans l'Image Quality Sorter de digiKam.
+## De la régression à trois classes
 
-## Liens
+J'ai commencé par reproduire [NIMA](https://github.com/idealo/image-quality-assessment) sur les jeux de données esthétiques **AVA** et **EVA**. Le premier constat portait sur les données, pas sur le modèle : presque toutes les photos sont notées entre 4 et 6 sur 10, car un annotateur qui hésite choisit le milieu. Avec de tels labels, l'erreur quadratique moyenne paraît bonne même pour un modèle qui prédit 5 partout.
 
-- Code : [github.com/phuockhanhle/iqs-digikam](https://github.com/phuockhanhle/iqs-digikam)
+Comme digiKam n'a besoin que de trois étiquettes, j'ai transformé la tâche en **classification à trois classes** : nouveaux labels selon le score, classes équilibrées (9 000 images chacune), couche de sortie softmax, entropie croisée, évaluation par précision et F1 par classe. Avec un backbone InceptionResNetV2, on atteignait **72,1 % de précision** sur le jeu d'évaluation d'AVA.
+
+## Un meilleur jeu d'entraînement
+
+Des seuils de score seuls donnaient des classes floues, et AVA et EVA ne contiennent que des photos artistiques. J'ai ajouté deux jeux de photos du quotidien avec distorsions, **KonIQ-10k** et **SPAQ**, et adopté une définition proche de l'usage de digiKam :
+
+- **Rejetée** : une photo ordinaire avec une distorsion visible.
+- **En attente** : une photo ordinaire sans distorsion, ou une photo artistique mal prise.
+- **Acceptée** : une bonne photo artistique.
+
+Le modèle entraîné sur ce jeu combiné généralisait bien mieux : sur le jeu d'évaluation combiné, il est passé de 0,54 (modèle entraîné sur AVA seul) à 0,64, puis à **0,783** après réglages. Par source : AVA 0,812, EVA 0,751, KonIQ-10k 0,743, SPAQ 0,974.
+
+## Choix du modèle
+
+- Des lots plus grands (16 → 64) et des images plus grandes (224 → 299 px) aidaient, dans les limites de mon GPU.
+- Pour la vitesse dans digiKam, j'ai remplacé **InceptionResNetV2 (55,9 M de paramètres)** par **InceptionV3 (23,9 M)** avec une couche dense avant la sortie. La précision perdue est revenue, et au-delà : 0,783 contre 0,764.
+- J'ai aussi essayé un petit **Vision Transformer**, l'idée derrière [MUSIQ](https://github.com/google-research/google-research/tree/master/musiq). Il n'atteignait que 0,547 et était lent à entraîner sur mon matériel : je ne l'ai pas retenu.
+
+![Précision des modèles candidats](/images/projects/digikam-models.png)
+
+## L'intégration dans digiKam
+
+digiKam est écrit en C++, le modèle devait donc tourner sans Python :
+
+- Graphe TensorFlow figé pour que le **module DNN d'OpenCV** puisse le charger (OpenCV ≥ 4.5.5), avec d'abord un petit outil C++ en ligne de commande pour valider l'inférence.
+- Une classe **AestheticDetector** dans digiKam : le même prétraitement qu'à l'entraînement (BGR→RGB, redimensionnement en 224×224, normalisation dans [-1, 1]), l'inférence, et la conversion des trois probabilités en étiquette. Tests unitaires avec des images acceptées et rejetées connues.
+- L'option dans les réglages de l'Image Quality Sorter, sans paramètre à régler pour l'utilisateur.
+- Chargement du modèle **une seule fois par exécution** via un membre statique, au lieu d'une fois par image, ce qui a beaucoup accéléré le traitement.
+
+## Résultat
+
+Sur 5 000 photos, le détecteur esthétique a terminé en **527 s contre 863 s** pour les quatre détecteurs de distorsion. Sur le jeu EVA, sa précision était de **83,09 % contre 38,91 %**.
+
+![Temps de calcul et précision face aux détecteurs de distorsion](/images/projects/digikam-results.png)
+
+Limite connue : peu de photos d'entraînement montrent des personnes, les portraits sont donc le cas le plus faible.
 
 ## Stack
 
-PyTorch · CNN · transfer learning
+TensorFlow / Keras · InceptionV3 · OpenCV DNN · C++ · Qt

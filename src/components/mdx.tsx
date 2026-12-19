@@ -71,6 +71,8 @@ function createImage({ alt, src, ...props }: MediaProps & { src: string }) {
     marginTop: "8",
     marginBottom: "16",
     radius: "m",
+    // Media fills its box, so it needs a shape; every image on this site is 16:9
+    aspectRatio: "16 / 9",
     border: "neutral-alpha-medium",
     sizes: "(max-width: 960px) 100vw, 960px",
     alt,

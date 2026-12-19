@@ -217,8 +217,18 @@ const about: About = {
             to long documents with overlapping passages and document-level score aggregation.
           </>,
           <>
+            Re-implemented BERT-JointKPE in PyTorch Lightning and reproduced the paper's results;
+            training on four combined datasets and on full long documents raised F1 from 0.322 to
+            0.375.
+          </>,
+          <>
+            Swapped BERT for DistilBERT, cutting latency per document from 0.437 s to 0.276 s on
+            CPU for a small loss in F1.
+          </>,
+          <>
             Converted PyTorch models to ONNX, optimized inference with ONNX Runtime and integrated
-            the models into Sinequa's production environment.
+            the models into Sinequa's production environment: model manager, keyword extraction
+            API, HTTP routes and an indexing command.
           </>,
         ],
         images: [],
@@ -231,6 +241,15 @@ const about: About = {
           <>
             Developed deep learning models for aesthetic image quality assessment and integrated
             them into the Image Quality Sorter of digiKam, KDE's open-source photo manager.
+          </>,
+          <>
+            Reframed aesthetic scoring as three-class classification and built a combined training
+            set (AVA, EVA, KonIQ-10k, SPAQ); the InceptionV3 model reached 83% accuracy on EVA
+            against 39% for the existing distortion detectors, and ran faster.
+          </>,
+          <>
+            Shipped it in C++ through OpenCV DNN: detector class, unit tests, settings UI and model
+            caching.
           </>,
         ],
         images: [],

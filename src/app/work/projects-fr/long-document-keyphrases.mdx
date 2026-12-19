@@ -1,23 +1,64 @@
 ---
-title: "Extraction de mots-clés sur documents longs"
-subtitle: "Sinequa · stage, 2022"
+title: "Extraction de mots-clés chez Sinequa : de la recherche à la production"
+subtitle: "Sinequa · stage R&D machine learning · févr. – juil. 2022"
 publishedAt: "2022-07-01"
-summary: "Un modèle BERT fine-tuné de bout en bout pour l'extraction de mots-clés, étendu aux documents longs et servi avec ONNX Runtime dans l'environnement de production de Sinequa."
+summary: "Six mois dans l'équipe R&D de Sinequa : reproduction et amélioration de BERT-JointKPE, adaptation aux documents longs, latence divisée par deux avec DistilBERT, et mise en production de l'extraction de mots-clés dans la plateforme de recherche d'entreprise de Sinequa."
 images:
   - "/images/projects/keyphrase.png"
 ---
 
 ## Contexte
 
-Pendant mon stage chez Sinequa, éditeur de moteurs de recherche d'entreprise, j'ai travaillé sur l'extraction de mots-clés dans les documents.
+Sinequa édite une plateforme de recherche d'entreprise : des connecteurs récupèrent les documents des systèmes d'une entreprise, chaque document est indexé, et les utilisateurs cherchent dans l'ensemble. L'équipe R&D avait lancé un projet pour enrichir chaque document indexé d'informations supplémentaires (mots-clés, thèmes) afin d'améliorer les résultats et les aperçus. **L'extraction de mots-clés en était la première brique**, et le sujet de mon stage de fin d'études à l'UTC.
 
-## Réalisations
+Le stage comportait deux parties : la recherche, pour obtenir un modèle performant, puis l'intégration de ce modèle dans le produit.
 
-- **Fine-tuning de bout en bout d'un BERT pré-entraîné** pour l'extraction de mots-clés.
-- **Extension aux documents longs** : le texte est découpé en passages chevauchants, chaque passage est noté, et les scores des mots-clés sont agrégés au niveau du document.
-- **Conversion des modèles PyTorch vers ONNX** et optimisation de l'inférence avec **ONNX Runtime**.
-- Intégration des modèles dans **l'environnement de production de Sinequa**.
+## Données
+
+Les données d'entraînement devaient être **libres d'usage commercial**, puisque le modèle serait livré dans un produit commercial, et **variées en sujets**, puisqu'on ne sait pas ce que les clients indexeront. J'ai retenu quatre jeux de données :
+
+- **Inspec** : 2 000 résumés en informatique, 162 mots et 6,4 mots-clés en moyenne.
+- **SemEval-2017** : 500 paragraphes scientifiques, 492 mots, 14,8 mots-clés.
+- **PubMed** : 500 articles biomédicaux complets, 3 992 mots, 5,8 mots-clés.
+- **KPTimes** : 260 000 articles d'actualité, 921 mots, 2,7 mots-clés.
+
+Chaque source a son propre format : j'ai écrit un script par jeu de données vers un **format pivot** commun (identifiant, texte, mots-clés), puis un script unique du format pivot vers l'entrée du modèle (tokens, positions des n-grammes, labels). Les choix de prétraitement (casse, découpage des documents longs) étaient traités comme des hyperparamètres.
+
+## Modèle : BERT-JointKPE
+
+[BERT-JointKPE](https://arxiv.org/abs/2004.13639) encode le texte avec BERT, construit une représentation de chaque n-gramme avec un CNN, puis entraîne conjointement deux têtes : une tête de **chunking** qui classe chaque n-gramme comme mot-clé ou non (entropie croisée) et une tête de **ranking** qui place les mots-clés au-dessus des autres expressions (hinge loss par paires). Le modèle produit un score par expression, évalué en F1@k sur les k premières.
+
+Je l'ai **réimplémenté en PyTorch Lightning**, le framework standard de l'équipe, et vérifié face à l'article sur OpenKP : F1@3 de 0,393 contre 0,391 publié, F1@5 de 0,335 contre 0,338.
+
+## Ce qui a amélioré le modèle
+
+- **Entraîner sur les quatre jeux de données ensemble** : chaque modèle mono-source était bon sur son propre jeu de test et mauvais sur les autres ; le modèle combiné tenait sur les quatre, et sur KPTimes il battait même le modèle entraîné sur KPTimes seul.
+- **Utiliser l'intégralité des documents longs à l'entraînement** : BERT lit au plus 512 tokens, donc seul le début des documents PubMed et KPTimes servait jusque-là. Les découper en passages consécutifs de 512 tokens a multiplié les exemples et fait passer le F1 sur le jeu combiné de **0,322 à 0,368**. Un découpage plus astucieux, centré sur les mots-clés, produisait trois fois plus d'exemples sans gain supplémentaire : j'ai gardé le plus simple.
+- **Tokenisation sans casse et BERT-base-uncased** : moins d'expressions distinctes à noter, F1 de **0,368 à 0,375**, avec le plus fort gain sur KPTimes (+0,03).
+
+## Assez rapide pour la production
+
+BERT représente 110 M des 124 M de paramètres du modèle. Les petites variantes de BERT (medium, small, tiny) étaient plus rapides mais perdaient trop en F1. **DistilBERT** offrait le bon compromis : latence par document de **0,437 s à 0,276 s sur CPU** et de **0,119 s à 0,068 s sur GPU**, pour un F1@10 qui passe seulement de 0,375 à 0,368.
+
+![BERT-base contre DistilBERT : latence et F1](/images/projects/keyphrase-distil.png)
+
+## Documents longs à l'inférence
+
+Les vrais documents dépassent largement 512 tokens. Plutôt qu'un transformer à long contexte (toujours limité, et bien plus lent), j'ai utilisé une **fenêtre glissante** : passages de 512 tokens qui se chevauchent (200 mots de recouvrement), les 3 meilleurs mots-clés par passage, scores additionnés entre passages, et les 10 premiers retenus pour le document. Par rapport à la lecture des seuls 512 premiers tokens, le F1@10 passe de **0,332 à 0,388 sur PubMed** et de **0,369 à 0,437 sur KPTimes**.
+
+![F1@10 sur documents longs : 512 premiers tokens contre fenêtres glissantes](/images/projects/keyphrase-longdoc.png)
+
+## Intégration dans la plateforme Sinequa
+
+La seconde partie consistait à intégrer le modèle au produit, avec les mêmes résultats qu'en recherche :
+
+- Un **prétraitement** qui reproduit le format d'entraînement (minuscules, normalisation des espaces, filtrage des caractères) et un **post-traitement** qui garde les k meilleures expressions et retire les quasi-doublons par racinisation (« dog » / « dogs »).
+- Le **service du modèle** : mise en lots des documents, construction des entrées, chargement du modèle depuis une configuration (paramètres fixes et réglages utilisateur comme le nombre de mots-clés ou CPU/GPU), calcul, déchargement. Les modèles ont été convertis en **ONNX** et exécutés avec **ONNX Runtime**.
+- Un **gestionnaire de modèles** qui charge, sert et décharge plusieurs modèles nommés en parallèle, et une **API d'extraction de mots-clés** au-dessus.
+- Deux points d'entrée dans le produit : des **routes HTTP** (on envoie des textes, on reçoit mots-clés et scores) et une **commande Sinequa** qui lance l'extraction sur les documents indexés et écrit les mots-clés dans leur ligne de l'index.
+
+À la fin du stage, l'extraction de mots-clés fonctionnait via ces deux points d'entrée dans le logiciel Sinequa.
 
 ## Stack
 
-PyTorch · BERT · ONNX · ONNX Runtime
+PyTorch · PyTorch Lightning · BERT · DistilBERT · ONNX Runtime

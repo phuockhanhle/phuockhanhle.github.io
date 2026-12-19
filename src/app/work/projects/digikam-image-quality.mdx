@@ -1,27 +1,60 @@
 ---
-title: "Aesthetic image quality in digiKam"
-subtitle: "KDE · Google Summer of Code 2021 & 2022"
+title: "Aesthetic image quality for digiKam"
+subtitle: "KDE · Google Summer of Code 2022 (also 2021)"
 publishedAt: "2022-09-01"
-summary: "Deep learning models for aesthetic image quality assessment, built during two Google Summer of Code projects and integrated into digiKam's Image Quality Sorter."
+summary: "A deep learning aesthetic detector for digiKam's Image Quality Sorter: reframed a noisy regression problem as three-class classification, built a combined training set, and shipped the model in C++. On EVA it reached 83% accuracy against 39% for the existing detectors, and ran faster."
 link: "https://github.com/phuockhanhle/iqs-digikam"
 images:
   - "/images/projects/digikam-iqs.png"
 ---
 
-## Overview
+## The problem
 
-digiKam is KDE's open-source photo manager. Its **Image Quality Sorter** helps photographers sort large collections by quality. Over two Google Summer of Code projects (2021 and 2022), I developed deep learning models for **aesthetic image quality assessment** and integrated them into this feature.
+digiKam is KDE's open-source photo manager. Its **Image Quality Sorter** gives each photo a pick label (**rejected**, **pending** or **accepted**) so photographers can triage large collections. It used four hand-written detectors for blur, noise, exposure and compression. They needed a lot of tuning from the user, and they could not say anything about whether a photo is good, only whether it is damaged.
 
-## Approach
+My Google Summer of Code 2022 proposal was to replace this with a deep learning model that needs no tuning. I published the research code in [iqs-digikam](https://github.com/phuockhanhle/iqs-digikam) and wrote a weekly log of the project.
 
-- Started from **pretrained image models**.
-- Compared two strategies: **fine-tuning the pretrained model**, and **training a classification head on a frozen encoder**.
-- Integrated the resulting models into digiKam's Image Quality Sorter.
+## From regression to three classes
 
-## Links
+I started by reproducing [NIMA](https://github.com/idealo/image-quality-assessment) on the **AVA** and **EVA** aesthetic datasets. The first finding was about the data, not the model: almost every photo is rated between 4 and 6 out of 10, because annotators who are unsure pick the middle. With such labels, mean squared error looks good even for a model that predicts 5 for everything.
 
-- Code: [github.com/phuockhanhle/iqs-digikam](https://github.com/phuockhanhle/iqs-digikam)
+Since digiKam only needs three labels, I turned the task into **three-class classification**: relabelled the images by score, balanced the classes (9,000 images each), replaced the output with a softmax layer and the loss with cross-entropy, and evaluated with accuracy and per-class F1. With an InceptionResNetV2 backbone this reached **72.1% accuracy** on AVA's evaluation set.
+
+## A better training set
+
+Score thresholds alone made fuzzy classes, and AVA and EVA contain only artistic photos. I added two datasets of everyday photos with distortions, **KonIQ-10k** and **SPAQ**, and settled on a definition that matches how digiKam is used:
+
+- **Rejected**: an ordinary photo with visible distortion.
+- **Pending**: an ordinary photo without distortion, or an artistic photo that is badly captured.
+- **Accepted**: a good artistic photo.
+
+The model trained on this combined set generalised much better: on the combined evaluation set it went from 0.54 (AVA-only model) to 0.64 at first, then to **0.783** after tuning. Per source: AVA 0.812, EVA 0.751, KonIQ-10k 0.743, SPAQ 0.974.
+
+## Choosing the model
+
+- Larger batches (16 → 64) and larger inputs (224 → 299 px) both helped, within the limits of my GPU.
+- For speed inside digiKam, I replaced **InceptionResNetV2 (55.9M parameters)** with **InceptionV3 (23.9M)** and added a dense layer before the output. That recovered the lost accuracy and more: 0.783 against 0.764.
+- I also tried a small **Vision Transformer**, the idea behind [MUSIQ](https://github.com/google-research/google-research/tree/master/musiq). It reached only 0.547 and was slow to train on my hardware, so I did not ship it.
+
+![Accuracy of the candidate models](/images/projects/digikam-models.png)
+
+## Shipping it in digiKam
+
+digiKam is written in C++, so the model had to run without Python:
+
+- Froze the TensorFlow graph so that **OpenCV's DNN module** can load it (OpenCV ≥ 4.5.5), and wrote a small C++ command-line tool first to validate inference.
+- Implemented an **AestheticDetector** class in digiKam: the same preprocessing as in training (BGR→RGB, resize to 224×224, scale to [-1, 1]), inference, and mapping the three probabilities to a pick label. Added unit tests with known accepted and rejected images.
+- Added the option to the Image Quality Sorter settings, with no parameters for the user to tune.
+- Loaded the model **once per run** through a static member instead of once per image, which made a large difference in speed.
+
+## Result
+
+On 5,000 photos, the aesthetic detector finished in **527 s against 863 s** for the four distortion detectors. On the EVA dataset its accuracy was **83.09% against 38.91%**.
+
+![Running time and accuracy against the distortion detectors](/images/projects/digikam-results.png)
+
+Known limit: few training photos show people, so portraits are the weakest case.
 
 ## Stack
 
-PyTorch · CNNs · transfer learning
+TensorFlow / Keras · InceptionV3 · OpenCV DNN · C++ · Qt

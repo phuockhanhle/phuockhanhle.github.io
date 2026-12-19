@@ -223,8 +223,18 @@ const about: About = {
             du document.
           </>,
           <>
+            Réimplémentation de BERT-JointKPE en PyTorch Lightning et reproduction des résultats de
+            l'article ; l'entraînement sur quatre jeux combinés et sur les documents longs complets
+            a fait passer le F1 de 0,322 à 0,375.
+          </>,
+          <>
+            Remplacement de BERT par DistilBERT : latence par document de 0,437 s à 0,276 s sur
+            CPU, pour une faible perte de F1.
+          </>,
+          <>
             Conversion de modèles PyTorch vers ONNX, optimisation de l'inférence avec ONNX Runtime
-            et intégration dans l'environnement de production de Sinequa.
+            et intégration dans l'environnement de production de Sinequa : gestionnaire de
+            modèles, API d'extraction, routes HTTP et commande d'indexation.
           </>,
         ],
         images: [],
@@ -238,6 +248,16 @@ const about: About = {
             Développement de modèles de deep learning pour l'évaluation de la qualité esthétique
             des images, intégrés à l'Image Quality Sorter de digiKam, le gestionnaire de photos
             open source de KDE.
+          </>,
+          <>
+            Reformulation du score esthétique en classification à trois classes et jeu
+            d'entraînement combiné (AVA, EVA, KonIQ-10k, SPAQ) ; le modèle InceptionV3 atteint 83 %
+            de précision sur EVA contre 39 % pour les détecteurs de distorsion existants, en plus
+            rapide.
+          </>,
+          <>
+            Intégration en C++ via OpenCV DNN : classe de détection, tests unitaires, interface de
+            réglages et mise en cache du modèle.
           </>,
         ],
         images: [],

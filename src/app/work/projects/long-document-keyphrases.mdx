@@ -1,23 +1,64 @@
 ---
-title: "Keyphrase extraction for long documents"
-subtitle: "Sinequa · internship, 2022"
+title: "Keyword extraction at Sinequa: from research to production"
+subtitle: "Sinequa · R&D machine learning internship · Feb – Jul 2022"
 publishedAt: "2022-07-01"
-summary: "A BERT model fine-tuned end to end for keyphrase extraction, extended to long documents and served with ONNX Runtime in Sinequa's production environment."
+summary: "Six months in Sinequa's R&D team: reproduced and improved BERT-JointKPE, made it work on long documents, halved its latency with DistilBERT, and shipped keyword extraction into Sinequa's enterprise search platform."
 images:
   - "/images/projects/keyphrase.png"
 ---
 
-## Overview
+## Context
 
-During my internship at Sinequa, an enterprise search company, I worked on extracting keyphrases from documents.
+Sinequa builds an enterprise search platform: connectors pull documents from a company's systems, every document is indexed, and users search across all of it. The R&D team had started a project to enrich each indexed document with extra information (keywords, topics) so that search results and previews improve. **Keyword extraction was its first component**, and it was my internship, my final-year project at UTC.
 
-## What I did
+The internship had two halves: research to get a model that works well, then integration of that model into the product.
 
-- **Fine-tuned a pretrained BERT model end to end** for keyphrase extraction.
-- **Extended it to long documents**: the text is split into overlapping passages, each passage is scored, and keyword scores are aggregated at the document level.
-- **Converted the PyTorch models to ONNX** and optimized inference with **ONNX Runtime**.
-- Integrated the models into **Sinequa's production environment**.
+## Data
+
+The training data had to be **free for commercial use**, since the model would ship in a commercial product, and **varied in topic**, since nobody knows what clients will index. I kept four datasets:
+
+- **Inspec**: 2,000 computer science abstracts, 162 words and 6.4 keyphrases on average.
+- **SemEval-2017**: 500 science paragraphs, 492 words, 14.8 keyphrases.
+- **PubMed**: 500 full biomedical papers, 3,992 words, 5.8 keyphrases.
+- **KPTimes**: 260,000 news articles, 921 words, 2.7 keyphrases.
+
+Each source has its own format, so I wrote one script per dataset to convert it to a common **pivot format** (id, text, keyphrases), then a single script from pivot format to model input (tokens, n-gram positions, labels). Preprocessing choices (casing, how to cut long documents) were treated as hyperparameters.
+
+## Model: BERT-JointKPE
+
+[BERT-JointKPE](https://arxiv.org/abs/2004.13639) embeds the text with BERT, builds a representation of every n-gram with a CNN, then trains two heads jointly: a **chunking** head that classifies whether an n-gram is a keyphrase (cross-entropy) and a **ranking** head that scores keyphrases above other phrases (pairwise hinge loss). The output is a score per phrase, evaluated with F1@k on the top k phrases.
+
+I **re-implemented it in PyTorch Lightning**, the team's standard framework, and checked it against the paper on OpenKP: F1@3 of 0.393 against 0.391 reported, F1@5 of 0.335 against 0.338.
+
+## What improved the model
+
+- **Training on all four datasets together**: each single-dataset model did well on its own test set and poorly on the others; the combined model held up on all four, and on KPTimes it beat the model trained on KPTimes alone.
+- **Using the whole of long documents in training**: BERT reads at most 512 tokens, so until then only the beginning of PubMed and KPTimes documents was used. Splitting them into consecutive 512-token passages multiplied the training samples and raised F1 on the combined set from **0.322 to 0.368**. A cleverer split that centres passages on keyphrases produced three times more samples but no extra gain, so I kept the simple one.
+- **Uncased tokenization and BERT-base-uncased**: fewer distinct phrases for the model to score, F1 from **0.368 to 0.375**, with the largest gain on KPTimes (+0.03).
+
+## Making it fast enough for production
+
+BERT holds 110M of the model's 124M parameters. Smaller BERT variants (medium, small, tiny) were faster but lost too much F1. **DistilBERT** was the right trade-off: per-document latency dropped from **0.437 s to 0.276 s on CPU** and from **0.119 s to 0.068 s on GPU**, while F1@10 only moved from 0.375 to 0.368.
+
+![BERT-base vs. DistilBERT: latency and F1](/images/projects/keyphrase-distil.png)
+
+## Long documents at inference
+
+Real documents are much longer than 512 tokens. Instead of switching to a long-context transformer (still capped, and much slower), I used a **sliding window**: overlapping 512-token passages (200 words of overlap), the top 3 keyphrases per passage, scores summed across passages, and the top 10 kept for the document. Compared with reading only the first 512 tokens, F1@10 rose from **0.332 to 0.388 on PubMed** and from **0.369 to 0.437 on KPTimes**.
+
+![F1@10 on long documents, first 512 tokens vs. sliding windows](/images/projects/keyphrase-longdoc.png)
+
+## Integration into Sinequa's platform
+
+The second half was putting the model into the product, with the same results as in research:
+
+- **Pre-processing** that reproduces the training format (lowercasing, whitespace normalisation, character filtering), and **post-processing** that keeps the top-k phrases and removes near-duplicates with stemming ("dog" / "dogs").
+- **Model serving**: batching documents, building the model's input features, loading the model from a configuration (fixed parameters plus user settings such as number of keywords and CPU or GPU), computing, unloading. Models were converted to **ONNX** and run with **ONNX Runtime**.
+- A **model manager** that loads, serves and unloads several named models side by side, and a **keyword extraction API** on top of it.
+- Two entry points in the product: **HTTP serving routes** (send texts, get keywords and scores back) and a **Sinequa command** that runs extraction over indexed documents and writes the keywords into their row of the index.
+
+At the end of the internship, keyword extraction worked through both entry points in Sinequa's software.
 
 ## Stack
 
-PyTorch · BERT · ONNX · ONNX Runtime
+PyTorch · PyTorch Lightning · BERT · DistilBERT · ONNX Runtime

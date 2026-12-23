@@ -87,7 +87,7 @@ const home: Home = {
     display: true,
     title: (
       <Row gap="12" vertical="center">
-        <strong className="ml-4">Agent harness</strong>{" "}
+        <strong className="ml-4">Mira Companion</strong>{" "}
         <Line background="brand-alpha-strong" vert height="20" />
         <Text marginRight="4" onBackground="brand-medium">
           Featured work
@@ -102,8 +102,8 @@ const home: Home = {
       <Text as="span" className="font-xl" weight="strong">
         Meltwater
       </Text>{" "}
-      (formerly Linkfluence). I work on agentic LLM systems for social and news analysis, from
-      hybrid search and evaluation to FastAPI services on Kubernetes. Before that I trained
+      (formerly Linkfluence), where I write the agent harness and evaluation behind Mira
+      Companion, the AI assistant in the Meltwater platform. Before that I trained
       transformers and vision models, and I still do.
     </>
   ),
@@ -171,8 +171,12 @@ const about: About = {
       {
         company: "Linkfluence / Meltwater",
         timeframe: "Nov 2022 – Present",
-        role: "Machine Learning Engineer",
+        role: "Machine Learning Engineer · mid-senior since 2025",
         achievements: [
+          <>
+            Wrote the agent harness and the evaluation framework of Mira Companion, the AI
+            assistant built into the Meltwater platform.
+          </>,
           <>
             Developed agentic LLM systems for social and news analysis, combining query
             understanding, retrieval, multi-step reasoning and structured tool execution.
@@ -197,12 +201,13 @@ const about: About = {
           </>,
           <>
             Trained an XLM-RoBERTa-base teacher for multilingual hierarchical text classification,
-            then distilled it into a compact student trained from scratch, over several stages
-            using logit and attention losses.
+            then distilled it into a 6-layer student four times smaller, covering about 100
+            languages, over several stages using logit and attention losses. Built the
+            data-cleaning tools that made the training data usable.
           </>,
           <>
-            Integrated BERT-based classification and clustering, OCR, logo recognition and
-            CLIP-based visual geolocation into production pipelines.
+            Integrated BERT-based classification and clustering, OCR and logo recognition into
+            production pipelines; built a small CLIP-based photo geolocation project.
           </>,
         ],
         images: [],

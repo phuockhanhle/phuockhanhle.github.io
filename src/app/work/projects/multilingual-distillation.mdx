@@ -2,14 +2,22 @@
 title: "Distilling a multilingual hierarchical classifier"
 subtitle: "Meltwater · model training"
 publishedAt: "2025-06-01"
-summary: "An XLM-RoBERTa-base teacher for multilingual hierarchical text classification, distilled in several stages into a compact student trained from scratch."
+summary: "An XLM-RoBERTa-base teacher for multilingual hierarchical text classification, distilled into a 6-layer student four times smaller, covering about 100 languages. Most of the work was getting the data clean enough."
 images:
   - "/images/projects/distillation.png"
 ---
 
 ## Overview
 
-Classifying large volumes of multilingual text into a hierarchy of labels with a full transformer is accurate but expensive. I trained a strong teacher and distilled it into a much smaller student.
+Classifying large volumes of text in many languages into a hierarchy of labels with a full transformer is accurate but expensive. I trained a strong teacher and distilled it into a much smaller student that keeps the teacher's language coverage: **about 100 languages**.
+
+## Where the work actually was
+
+In order of difficulty:
+
+1. **Clean data.** The hardest part was getting training data clean enough. That starts with knowing what data the training needs (which labels, which languages, which kinds of noise hurt the model), and then **writing the tools to clean it**.
+2. **Monitoring training.** Distillation runs over several stages, and each run has to be followed closely.
+3. **Choosing the model.** Only then do architecture and hyperparameters matter.
 
 ## Teacher
 
@@ -17,7 +25,7 @@ An **XLM-RoBERTa-base** model fine-tuned on multilingual hierarchical text class
 
 ## Student
 
-- A **compact student trained from scratch**, not initialized from a pretrained checkpoint.
+- **6 transformer layers, four times smaller than the teacher**, trained from scratch rather than initialized from a pretrained checkpoint.
 - **Several distillation stages**, combining losses on the teacher's and student's **logits** and on their **attention**.
 - I implemented or modified the student architecture, the loss computation and the training loop, and designed the experiments.
 

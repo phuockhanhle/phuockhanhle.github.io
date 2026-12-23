@@ -2,14 +2,22 @@
 title: "Distillation d'un classifieur hiérarchique multilingue"
 subtitle: "Meltwater · entraînement de modèles"
 publishedAt: "2025-06-01"
-summary: "Un modèle enseignant XLM-RoBERTa-base pour la classification hiérarchique multilingue de textes, distillé en plusieurs étapes vers un modèle élève compact entraîné de zéro."
+summary: "Un modèle enseignant XLM-RoBERTa-base pour la classification hiérarchique multilingue de textes, distillé vers un élève de 6 couches quatre fois plus petit, couvrant une centaine de langues. L'essentiel du travail : obtenir des données assez propres."
 images:
   - "/images/projects/distillation.png"
 ---
 
 ## Contexte
 
-Classer de grands volumes de textes multilingues dans une hiérarchie de labels avec un transformer complet est précis mais coûteux. J'ai entraîné un enseignant performant puis je l'ai distillé dans un élève beaucoup plus petit.
+Classer de grands volumes de textes en de nombreuses langues dans une hiérarchie de labels avec un transformer complet est précis mais coûteux. J'ai entraîné un enseignant performant puis je l'ai distillé dans un élève beaucoup plus petit, qui conserve la couverture linguistique de l'enseignant : **une centaine de langues**.
+
+## Là où était vraiment le travail
+
+Par ordre de difficulté :
+
+1. **Des données propres.** Le plus difficile a été d'obtenir des données d'entraînement assez propres. Cela commence par savoir de quelles données l'entraînement a besoin (quels labels, quelles langues, quels types de bruit nuisent au modèle), puis par **écrire les outils pour les nettoyer**.
+2. **Le suivi de l'entraînement.** La distillation se fait en plusieurs étapes, et chaque entraînement doit être suivi de près.
+3. **Le choix du modèle.** Ce n'est qu'ensuite que l'architecture et les hyperparamètres comptent.
 
 ## Enseignant
 
@@ -17,7 +25,7 @@ Un modèle **XLM-RoBERTa-base** fine-tuné pour la classification hiérarchique 
 
 ## Élève
 
-- Un **élève compact entraîné de zéro**, sans partir d'un checkpoint pré-entraîné.
+- **6 couches transformer, quatre fois plus petit que l'enseignant**, entraîné de zéro plutôt qu'initialisé depuis un checkpoint pré-entraîné.
 - **Plusieurs étapes de distillation**, combinant des pertes sur les **logits** et sur l'**attention** de l'enseignant et de l'élève.
 - J'ai implémenté ou modifié l'architecture de l'élève, le calcul des pertes et la boucle d'entraînement, et conçu les expériences.
 

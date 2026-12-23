@@ -87,7 +87,7 @@ const home: Home = {
     display: true,
     title: (
       <Row gap="12" vertical="center">
-        <strong className="ml-4">Agent harness</strong>{" "}
+        <strong className="ml-4">Mira Companion</strong>{" "}
         <Line background="brand-alpha-strong" vert height="20" />
         <Text marginRight="4" onBackground="brand-medium">
           Projet phare
@@ -102,9 +102,8 @@ const home: Home = {
       <Text as="span" className="font-xl" weight="strong">
         Meltwater
       </Text>{" "}
-      (ex-Linkfluence). Je développe des systèmes d'agents LLM pour l'analyse des réseaux sociaux et
-      de l'actualité, de la recherche hybride et l'évaluation jusqu'aux services FastAPI sur
-      Kubernetes. Avant cela, j'entraînais des transformers et des modèles de vision, et je le fais
+      (ex-Linkfluence), où j'écris le harnais d'agent et l'évaluation de Mira Companion,
+      l'assistant IA de la plateforme Meltwater. Avant cela, j'entraînais des transformers et des modèles de vision, et je le fais
       toujours.
     </>
   ),
@@ -173,8 +172,12 @@ const about: About = {
       {
         company: "Linkfluence / Meltwater",
         timeframe: "Nov. 2022 – aujourd'hui",
-        role: "Ingénieur Machine Learning",
+        role: "Ingénieur Machine Learning · confirmé depuis 2025",
         achievements: [
+          <>
+            Écriture du harnais d'agent et du cadre d'évaluation de Mira Companion, l'assistant
+            IA intégré à la plateforme Meltwater.
+          </>,
           <>
             Développement de systèmes d'agents LLM pour l'analyse des réseaux sociaux et de
             l'actualité : compréhension des requêtes, recherche, raisonnement en plusieurs étapes
@@ -203,11 +206,13 @@ const about: About = {
           <>
             Entraînement d'un modèle enseignant XLM-RoBERTa-base pour la classification
             hiérarchique multilingue de textes, puis distillation en plusieurs étapes (pertes sur
-            les logits et l'attention) vers un modèle élève compact entraîné de zéro.
+            les logits et l'attention) vers un élève de 6 couches, quatre fois plus petit,
+            couvrant une centaine de langues. Outils de nettoyage de données qui ont rendu les
+            données d'entraînement exploitables.
           </>,
           <>
-            Intégration en production de modèles BERT de classification et de clustering, d'OCR,
-            de reconnaissance de logos et de géolocalisation visuelle basée sur CLIP.
+            Intégration en production de modèles BERT de classification et de clustering, d'OCR
+            et de reconnaissance de logos ; petit projet de géolocalisation de photos avec CLIP.
           </>,
         ],
         images: [],

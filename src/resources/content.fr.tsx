@@ -107,7 +107,6 @@ const home: Home = {
       toujours.
     </>
   ),
-  availability: "Ouvert à de nouvelles opportunités",
   ticker: [
     "Agents LLM",
     "RAG & recherche hybride",
@@ -117,8 +116,8 @@ const home: Home = {
     "MLOps",
   ],
   contact: {
-    title: "Discutons",
-    description: "Je suis ouvert aux postes d'ingénieur machine learning. Le plus simple pour me joindre : l'e-mail.",
+    title: "Contact",
+    description: "Une question sur l'un de ces projets ? Le plus simple pour me joindre : l'e-mail.",
     links: ["Email", "LinkedIn", "GitHub"],
   },
   galleryMarquee: {

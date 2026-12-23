@@ -107,7 +107,6 @@ const home: Home = {
       transformers and vision models, and I still do.
     </>
   ),
-  availability: "Open to new opportunities",
   ticker: [
     "LLM agents",
     "RAG & hybrid search",
@@ -117,8 +116,8 @@ const home: Home = {
     "MLOps",
   ],
   contact: {
-    title: "Let's talk",
-    description: "I'm open to machine learning engineering roles. The fastest way to reach me is email.",
+    title: "Contact",
+    description: "Questions about any of these projects? Email is the best way to reach me.",
     links: ["Email", "LinkedIn", "GitHub"],
   },
   galleryMarquee: {

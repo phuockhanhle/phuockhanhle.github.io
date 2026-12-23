@@ -30,7 +30,12 @@ function Section({ section }: { section: HomeSection }) {
     case "work":
       if (section.variant === "index") return <WorkIndex range={section.range} />;
       if (section.variant === "bento") return <WorkBento range={section.range} />;
-      return <Projects range={section.range} />;
+      return (
+        <>
+          <Projects range={section.range} />
+          <Projects kind="personal" />
+        </>
+      );
     case "posts":
       if (section.variant === "list") return <PostsList range={section.range} />;
       if (section.variant === "featured") return <PostsFeatured range={section.range} />;

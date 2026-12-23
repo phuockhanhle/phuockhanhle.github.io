@@ -1,15 +1,21 @@
 import { projectsFolder } from "@/resources/content";
 import { getPosts } from "@/utils/utils";
-import { Column } from "@once-ui-system/core";
+import { Column, Heading } from "@once-ui-system/core";
+import { ui } from "@/resources";
 import { ProjectCard } from "@/components";
 
 interface ProjectsProps {
   range?: [number, number?];
   exclude?: string[];
+  /** "work": professional projects; "personal": projects with `tag: personal` in front matter */
+  kind?: "work" | "personal";
 }
 
-export function Projects({ range, exclude }: ProjectsProps) {
-  let allProjects = getPosts(["src", "app", "work", projectsFolder]);
+export function Projects({ range, exclude, kind = "work" }: ProjectsProps) {
+  let allProjects = getPosts(["src", "app", "work", projectsFolder]).filter((post) =>
+    kind === "personal" ? post.metadata.tag === "personal" : post.metadata.tag !== "personal",
+  );
+  if (allProjects.length === 0) return null;
 
   // Exclude by slug (exact match)
   if (exclude && exclude.length > 0) {
@@ -26,6 +32,11 @@ export function Projects({ range, exclude }: ProjectsProps) {
 
   return (
     <Column fillWidth gap="xl" marginBottom="40" paddingX="l">
+      {kind === "personal" && (
+        <Heading as="h2" textVariant="display-strong-xs" align="center" marginTop="40">
+          {ui.personalProjects}
+        </Heading>
+      )}
       {displayedProjects.map((post, index) => (
         <ProjectCard
           priority={index < 2}

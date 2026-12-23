@@ -1,0 +1,42 @@
+---
+title: "Un pipeline vidéo IA pour deux chaînes TikTok"
+subtitle: "Projet personnel · 2026"
+publishedAt: "2026-12-01"
+tag: "personal"
+summary: "Un pipeline qui transforme un sujet en courte vidéo finie : vérification des faits, script, voix off et vidéo générée par le code. Il fait tourner deux chaînes au style propre, l'histoire du Vietnam et l'astrologie vietnamienne."
+images:
+  - "/images/projects/video-pipeline.png"
+---
+
+## De quoi il s'agit
+
+Un projet personnel, en dehors du travail : un pipeline qui transforme un sujet en courte vidéo finie, et deux chaînes TikTok qui l'utilisent.
+
+- [**Thi Sử Hùng Ca**](https://www.tiktok.com/@thi.s.hng.ca) : des récits de l'histoire du Vietnam.
+- [**Thiên Hạc**](https://www.tiktok.com/@thienhac_official) : le *tử vi*, l'astrologie vietnamienne, traité comme un divertissement.
+
+Les deux chaînes partagent le même pipeline. Ce qui change, c'est le profil de la chaîne : contenu, ton, style visuel.
+
+## Le pipeline
+
+1. **Choisir le sujet.**
+2. **Vérifier les faits** avant d'écrire quoi que ce soit. C'est essentiel pour la chaîne d'histoire, où un modèle de langage invente volontiers une date ou un nom.
+3. **Écrire le script** avec ChatGPT, dans le ton de la chaîne.
+4. **Enregistrer la voix off** avec ElevenLabs.
+5. **Monter la vidéo** avec [Remotion](https://www.remotion.dev), qui génère la vidéo à partir du code ; Python pilote les étapes.
+6. **Publier** sur TikTok.
+
+## Ce qui est difficile
+
+Générer une vidéo est devenu la partie facile. Deux choses ne le sont pas :
+
+- **Un contenu que les gens ont envie de regarder.** Un script correct ne suffit pas dans un fil de vidéos courtes. L'essentiel de l'effort va au choix des sujets et à des scripts qui retiennent l'attention dès les premières secondes.
+- **Des visuels cohérents.** Chaque chaîne doit se reconnaître au premier coup d'œil, vidéo après vidéo. Garder le même style entre images et mises en page est le principal problème technique, d'où le profil de chaîne branché sur les étapes du script, de la voix et de la vidéo.
+
+## Où en est le projet
+
+Les chaînes sont récentes et encore petites. Le code n'est pas encore public ; je le mettrai en lien ici quand il le sera.
+
+## Stack
+
+ChatGPT · ElevenLabs · Remotion · Python

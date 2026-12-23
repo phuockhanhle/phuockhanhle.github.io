@@ -1,0 +1,42 @@
+---
+title: "An AI video pipeline for two TikTok channels"
+subtitle: "Personal project · 2026"
+publishedAt: "2026-12-01"
+tag: "personal"
+summary: "One pipeline that turns a topic into a finished short video: fact check, script, voice-over and a video rendered from code. It runs two channels with their own style, Vietnamese history and Vietnamese astrology."
+images:
+  - "/images/projects/video-pipeline.png"
+---
+
+## What it is
+
+A side project outside work: a pipeline that turns a topic into a finished short video, and two TikTok channels that run on it.
+
+- [**Thi Sử Hùng Ca**](https://www.tiktok.com/@thi.s.hng.ca): stories from Vietnamese history.
+- [**Thiên Hạc**](https://www.tiktok.com/@thienhac_official): *tử vi*, Vietnamese astrology, made as entertainment.
+
+Both channels share the same pipeline. What changes is the channel profile: content, tone, visual style.
+
+## The pipeline
+
+1. **Choose the topic.**
+2. **Verify the facts** before anything is written. This matters most for the history channel, where a language model will happily invent a date or a name.
+3. **Write the script** with ChatGPT, following the channel's tone.
+4. **Record the voice-over** with ElevenLabs.
+5. **Build the video** with [Remotion](https://www.remotion.dev), which renders video from code; Python drives the steps.
+6. **Publish** on TikTok.
+
+## What is hard
+
+Generating a video is the easy part now. Two things are not:
+
+- **Content that people want to watch.** A correct script is not enough for a short video feed. Most of the effort goes into choosing topics and writing scripts that hold attention in the first seconds.
+- **Consistent visuals.** Each channel should be recognizable at a glance, video after video. Keeping the same style across images and layouts is the main technical problem, which is why the channel profile sits next to the script, the voice and the video steps.
+
+## Status
+
+The channels are new and small. The code is not public yet; I will link it here when it is.
+
+## Stack
+
+ChatGPT · ElevenLabs · Remotion · Python

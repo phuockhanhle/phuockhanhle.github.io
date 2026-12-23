@@ -19,6 +19,7 @@ const ui = {
   switchLanguageAria: "Voir le site en français",
   downloadCv: "Download CV",
   caseStudy: "Read case study",
+  personalProjects: "Personal projects",
 };
 
 const newsletter: Newsletter = {

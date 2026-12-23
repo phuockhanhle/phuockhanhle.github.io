@@ -40,6 +40,7 @@ export default function Work() {
         {work.title}
       </Heading>
       <Projects />
+      <Projects kind="personal" />
     </Column>
   );
 }

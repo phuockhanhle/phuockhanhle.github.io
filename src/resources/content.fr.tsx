@@ -245,7 +245,12 @@ const about: About = {
         role: "Contributeur Google Summer of Code",
         achievements: [
           <>
-            Développement de modèles de deep learning pour l'évaluation de la qualité esthétique
+            2021 : refonte en C++ des détecteurs classiques de l'Image Quality Sorter de digiKam
+            (flou, bruit, exposition, compression), multithreading, et prise en compte des
+            collimateurs AF pour Nikon, Canon, Sony et Panasonic.
+          </>,
+          <>
+            2022 : développement de modèles de deep learning pour l'évaluation de la qualité esthétique
             des images, intégrés à l'Image Quality Sorter de digiKam, le gestionnaire de photos
             open source de KDE.
           </>,

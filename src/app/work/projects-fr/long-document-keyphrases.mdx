@@ -11,7 +11,7 @@ images:
 
 Sinequa édite une plateforme de recherche d'entreprise : des connecteurs récupèrent les documents des systèmes d'une entreprise, chaque document est indexé, et les utilisateurs cherchent dans l'ensemble. L'équipe R&D avait lancé un projet pour enrichir chaque document indexé d'informations supplémentaires (mots-clés, thèmes) afin d'améliorer les résultats et les aperçus. **L'extraction de mots-clés en était la première brique**, et le sujet de mon stage de fin d'études à l'UTC.
 
-Le stage comportait deux parties : la recherche, pour obtenir un modèle performant, puis l'intégration de ce modèle dans le produit.
+Un stage précédent avait déjà comparé les grandes familles d'approches (non supervisée ou supervisée, extraction ou génération), ce qui m'a permis de partir d'un modèle d'extraction supervisé et de me concentrer sur les besoins de la production : précision sur tous les domaines, vitesse et documents longs. Le stage comportait deux parties : la recherche, pour obtenir un modèle performant, puis l'intégration de ce modèle dans le produit.
 
 ## Données
 
@@ -46,6 +46,8 @@ BERT représente 110 M des 124 M de paramètres du modèle. Les petites variante
 
 Les vrais documents dépassent largement 512 tokens. Plutôt qu'un transformer à long contexte (toujours limité, et bien plus lent), j'ai utilisé une **fenêtre glissante** : passages de 512 tokens qui se chevauchent (200 mots de recouvrement), les 3 meilleurs mots-clés par passage, scores additionnés entre passages, et les 10 premiers retenus pour le document. Par rapport à la lecture des seuls 512 premiers tokens, le F1@10 passe de **0,332 à 0,388 sur PubMed** et de **0,369 à 0,437 sur KPTimes**.
 
+Les mots-clés apparaissent plutôt tôt : sur PubMed et KPTimes, leurs positions relatives se concentrent au début du document. Le premier passage reçoit donc plus de poids : prendre **10 candidats dans le premier passage et doubler leur score** améliorait le résultat pour tous les réglages des autres paramètres. La méthode finale compte cinq paramètres : longueur du recouvrement, candidats par passage, candidats du premier passage, multiplicateur de score du premier passage et nombre de mots-clés par document.
+
 ![F1@10 sur documents longs : 512 premiers tokens contre fenêtres glissantes](/images/projects/keyphrase-longdoc.png)
 
 ## Intégration dans la plateforme Sinequa
@@ -54,6 +56,7 @@ La seconde partie consistait à intégrer le modèle au produit, avec les mêmes
 
 - Un **prétraitement** qui reproduit le format d'entraînement (minuscules, normalisation des espaces, filtrage des caractères) et un **post-traitement** qui garde les k meilleures expressions et retire les quasi-doublons par racinisation (« dog » / « dogs »).
 - Le **service du modèle** : mise en lots des documents, construction des entrées, chargement du modèle depuis une configuration (paramètres fixes et réglages utilisateur comme le nombre de mots-clés ou CPU/GPU), calcul, déchargement. Les modèles ont été convertis en **ONNX** et exécutés avec **ONNX Runtime**.
+- Le code d'intégration était écrit en **C#** pour tourner dans le logiciel Sinequa, et devait donner les mêmes résultats que le code de recherche.
 - Un **gestionnaire de modèles** qui charge, sert et décharge plusieurs modèles nommés en parallèle, et une **API d'extraction de mots-clés** au-dessus.
 - Deux points d'entrée dans le produit : des **routes HTTP** (on envoie des textes, on reçoit mots-clés et scores) et une **commande Sinequa** qui lance l'extraction sur les documents indexés et écrit les mots-clés dans leur ligne de l'index.
 

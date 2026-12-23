@@ -11,7 +11,7 @@ images:
 
 Sinequa builds an enterprise search platform: connectors pull documents from a company's systems, every document is indexed, and users search across all of it. The R&D team had started a project to enrich each indexed document with extra information (keywords, topics) so that search results and previews improve. **Keyword extraction was its first component**, and it was my internship, my final-year project at UTC.
 
-The internship had two halves: research to get a model that works well, then integration of that model into the product.
+A previous intern had already compared the main families of approaches (unsupervised or supervised, extraction or generation), which let me start from a supervised extraction model and focus on what production needs: accuracy across domains, speed, and long documents. The internship had two halves: research to get a model that works well, then integration of that model into the product.
 
 ## Data
 
@@ -46,6 +46,8 @@ BERT holds 110M of the model's 124M parameters. Smaller BERT variants (medium, s
 
 Real documents are much longer than 512 tokens. Instead of switching to a long-context transformer (still capped, and much slower), I used a **sliding window**: overlapping 512-token passages (200 words of overlap), the top 3 keyphrases per passage, scores summed across passages, and the top 10 kept for the document. Compared with reading only the first 512 tokens, F1@10 rose from **0.332 to 0.388 on PubMed** and from **0.369 to 0.437 on KPTimes**.
 
+Keyphrases tend to appear early: on PubMed and KPTimes, their relative positions are concentrated at the beginning of the document. So the first passage gets more weight: taking **10 candidates from the first passage and doubling their scores** improved the result for every setting of the other parameters. The final method has five parameters to tune: overlap length, candidates per passage, candidates for the first passage, the first-passage score multiplier, and the number of keyphrases per document.
+
 ![F1@10 on long documents, first 512 tokens vs. sliding windows](/images/projects/keyphrase-longdoc.png)
 
 ## Integration into Sinequa's platform
@@ -54,6 +56,7 @@ The second half was putting the model into the product, with the same results as
 
 - **Pre-processing** that reproduces the training format (lowercasing, whitespace normalisation, character filtering), and **post-processing** that keeps the top-k phrases and removes near-duplicates with stemming ("dog" / "dogs").
 - **Model serving**: batching documents, building the model's input features, loading the model from a configuration (fixed parameters plus user settings such as number of keywords and CPU or GPU), computing, unloading. Models were converted to **ONNX** and run with **ONNX Runtime**.
+- The integration code was written in **C#** to run inside Sinequa's software, and had to give the same results as the research code.
 - A **model manager** that loads, serves and unloads several named models side by side, and a **keyword extraction API** on top of it.
 - Two entry points in the product: **HTTP serving routes** (send texts, get keywords and scores back) and a **Sinequa command** that runs extraction over indexed documents and writes the keywords into their row of the index.
 

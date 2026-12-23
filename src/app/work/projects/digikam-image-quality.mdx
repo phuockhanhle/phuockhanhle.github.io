@@ -1,6 +1,6 @@
 ---
 title: "Aesthetic image quality for digiKam"
-subtitle: "KDE · Google Summer of Code 2022 (also 2021)"
+subtitle: "KDE · Google Summer of Code 2022"
 publishedAt: "2022-09-01"
 summary: "A deep learning aesthetic detector for digiKam's Image Quality Sorter: reframed a noisy regression problem as three-class classification, built a combined training set, and shipped the model in C++. On EVA it reached 83% accuracy against 39% for the existing detectors, and ran faster."
 link: "https://github.com/phuockhanhle/iqs-digikam"
@@ -12,7 +12,7 @@ images:
 
 digiKam is KDE's open-source photo manager. Its **Image Quality Sorter** gives each photo a pick label (**rejected**, **pending** or **accepted**) so photographers can triage large collections. It used four hand-written detectors for blur, noise, exposure and compression. They needed a lot of tuning from the user, and they could not say anything about whether a photo is good, only whether it is damaged.
 
-My Google Summer of Code 2022 proposal was to replace this with a deep learning model that needs no tuning. I published the research code in [iqs-digikam](https://github.com/phuockhanhle/iqs-digikam) and wrote a weekly log of the project.
+I had spent [Google Summer of Code 2021](/work/digikam-quality-detectors-2021) rebuilding those detectors, and had seen their limits from the inside. My 2022 proposal was to replace them with a deep learning model that needs no tuning. I published the research code in [iqs-digikam](https://github.com/phuockhanhle/iqs-digikam) and wrote a weekly log of the project.
 
 ## From regression to three classes
 

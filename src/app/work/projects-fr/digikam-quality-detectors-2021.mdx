@@ -1,0 +1,43 @@
+---
+title: "Refonte des détecteurs de qualité d'image de digiKam"
+subtitle: "KDE · Google Summer of Code 2021"
+publishedAt: "2022-08-01"
+summary: "Mon premier Google Summer of Code avec KDE : nouveaux détecteurs de flou, de bruit et de compression, détecteur d'exposition réécrit, multithreading, et prise en compte des collimateurs de mise au point de l'appareil pour l'Image Quality Sorter de digiKam."
+link: "https://community.kde.org/GSoC/2021/StatusReports/PhuocKhanhLE"
+images:
+  - "/images/projects/digikam-2021.png"
+---
+
+## Contexte
+
+L'**Image Quality Sorter** de digiKam attribue aux photos une étiquette **acceptée**, **en attente** ou **rejetée** pour aider les photographes à trier de grandes collections. En 2021, ses résultats étaient médiocres. Mon projet Google Summer of Code 2021, encadré par Gilles Caulier, Maik Qualmann et Thanh Trung Dinh, consistait à l'améliorer par la vision par ordinateur classique. L'année suivante, j'ai [remplacé cette approche par du deep learning](/work/digikam-image-quality).
+
+Avant d'écrire le moindre détecteur, j'ai consacré la période d'intégration à lire le code et à mettre en place des **tests unitaires par critère de qualité et par cas d'usage**, pour mesurer chaque changement.
+
+## Les quatre détecteurs
+
+- **Flou** : deux détecteurs sur une carte de contours laplacienne. Le flou de mise au point utilise un filtre LoG, un lissage et un seuil. Le flou de bougé découpe l'image, détecte les lignes par transformée de Hough probabiliste et mesure la cohérence de leurs angles.
+- **Bruit** : une méthode de projection du kurtosis avec filtrage passe-bande de Haar, normalisée par une sigmoïde. Elle a réussi les paires ISO bonne/mauvaise et une série graduée d'images bruitées (niveau 1 acceptée, 5 en attente, 9 rejetée).
+- **Exposition** : réécrite autour d'un histogramme de luminance pondéré sur quatre intervalles. Elle détectait les images sur- et sous-exposées et rejetait une photo à contre-jour, tandis qu'une photo artistique du soleil restait en attente plutôt que rejetée.
+- **Compression** : compte les pixels à l'intérieur et en bordure des blocs de compression. Une image de test de 2,2 Mo était acceptée ; la même image à 214 Ko obtenait un score très faible.
+
+## Collimateurs de mise au point
+
+Une photo à l'arrière-plan flou n'est pas une photo floue. J'ai écrit un **FocusPointExtractor** qui lit les collimateurs autofocus de l'appareil avec exiftool, pour **Nikon, Canon, Sony et Panasonic**, afin que les détecteurs jugent la netteté là où l'appareil a fait la mise au point. Les zones unies sont exclues par un seuil d'écart-type. Dans l'interface, l'utilisateur peut aussi **ajouter un point de mise au point à la main** sur les images sans données AF ; les points sélectionnés sont dessinés en rouge, les autres en noir.
+
+## Score et vitesse
+
+Un calculateur combine les quatre détecteurs avec des poids en un **score de 0 à 100**, converti en étiquette. Sur l'ensemble du jeu **KonIQ-10k**, la précision était de **54 %**, avec 171 images sur 10 000 confondues entre acceptée et rejetée. Pour la vitesse, les détecteurs **partagent leur prétraitement** et **tournent en parallèle sur plusieurs threads**.
+
+## Ce que j'en ai retiré
+
+L'eau et le ciel étaient encore lus comme du flou, et le bruit poivre et sel ou structuré n'était pas détecté. Chaque détecteur demandait des seuils valables pour certaines photos et pas pour d'autres, et aucun ne pouvait dire si une photo était *bonne*, seulement si elle était abîmée. C'est ce qui a mené à ma proposition de 2022 : laisser un modèle apprendre la qualité à partir des données au lieu de régler des seuils à la main.
+
+## Liens
+
+- [Rapport d'avancement GSoC 2021](https://community.kde.org/GSoC/2021/StatusReports/PhuocKhanhLE) sur le wiki de la communauté KDE
+- Branche de développement : `gsoc21-image-quality-sorter` sur invent.kde.org
+
+## Stack
+
+C++ · Qt · OpenCV · exiftool

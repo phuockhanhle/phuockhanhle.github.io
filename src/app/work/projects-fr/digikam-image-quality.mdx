@@ -1,6 +1,6 @@
 ---
 title: "Qualité esthétique des images pour digiKam"
-subtitle: "KDE · Google Summer of Code 2022 (et 2021)"
+subtitle: "KDE · Google Summer of Code 2022"
 publishedAt: "2022-09-01"
 summary: "Un détecteur esthétique par deep learning pour l'Image Quality Sorter de digiKam : un problème de régression bruité reformulé en classification à trois classes, un jeu d'entraînement combiné, et un modèle livré en C++. Sur EVA, 83 % de précision contre 39 % pour les détecteurs existants, en plus rapide."
 link: "https://github.com/phuockhanhle/iqs-digikam"
@@ -12,7 +12,7 @@ images:
 
 digiKam est le gestionnaire de photos open source de KDE. Son **Image Quality Sorter** attribue à chaque photo une étiquette (**rejetée**, **en attente** ou **acceptée**) pour aider les photographes à trier de grandes collections. Il reposait sur quatre détecteurs écrits à la main pour le flou, le bruit, l'exposition et la compression. Ils demandaient beaucoup de réglages à l'utilisateur et ne disaient rien de la qualité d'une photo, seulement si elle était abîmée.
 
-Ma proposition pour le Google Summer of Code 2022 : les remplacer par un modèle de deep learning sans réglage. J'ai publié le code de recherche dans [iqs-digikam](https://github.com/phuockhanhle/iqs-digikam) et tenu un journal hebdomadaire du projet.
+J'avais passé le [Google Summer of Code 2021](/work/digikam-quality-detectors-2021) à reconstruire ces détecteurs et j'en connaissais les limites de l'intérieur. Ma proposition pour 2022 : les remplacer par un modèle de deep learning sans réglage. J'ai publié le code de recherche dans [iqs-digikam](https://github.com/phuockhanhle/iqs-digikam) et tenu un journal hebdomadaire du projet.
 
 ## De la régression à trois classes
 

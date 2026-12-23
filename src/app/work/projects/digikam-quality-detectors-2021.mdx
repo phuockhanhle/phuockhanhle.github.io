@@ -1,0 +1,43 @@
+---
+title: "Rebuilding digiKam's image quality detectors"
+subtitle: "KDE · Google Summer of Code 2021"
+publishedAt: "2022-08-01"
+summary: "My first Google Summer of Code with KDE: new blur, noise and compression detectors, a rewritten exposure detector, multithreading, and focus-point support from camera metadata for digiKam's Image Quality Sorter."
+link: "https://community.kde.org/GSoC/2021/StatusReports/PhuocKhanhLE"
+images:
+  - "/images/projects/digikam-2021.png"
+---
+
+## Context
+
+digiKam's **Image Quality Sorter** labels photos as **accepted**, **pending** or **rejected** so photographers can triage large collections. In 2021 its results were poor. My Google Summer of Code 2021 project, mentored by Gilles Caulier, Maik Qualmann and Thanh Trung Dinh, was to improve it with classical computer vision. The following year I [replaced the approach with deep learning](/work/digikam-image-quality).
+
+Before writing any detector, I spent the community bonding period reading the code base and setting up **unit tests per quality factor and per use case**, so every change could be measured.
+
+## The four detectors
+
+- **Blur**: two detectors on a Laplacian edge map. Defocus blur uses a LoG filter, smoothing and a threshold. Motion blur partitions the image, finds lines with a probabilistic Hough transform and measures how consistent their angles are.
+- **Noise**: a kurtosis-projection method with Haar band-pass filtering, normalised with a sigmoid. It passed the ISO good/bad pairs and a graded series of noisy test images (level 1 accepted, 5 pending, 9 rejected).
+- **Exposure**: rewritten around a weighted luminance histogram over four intervals. It caught over- and under-exposed images and rejected a backlit photo, while an artistic photo of the sun ended up pending rather than rejected.
+- **Compression**: counts pixels inside and on the edges of compression blocks. A 2.2 MB test image was accepted; the same image at 214 KB scored very low.
+
+## Focus points
+
+A photo with a blurry background is not a blurry photo. I wrote a **FocusPointExtractor** that reads the camera's autofocus points with exiftool, for **Nikon, Canon, Sony and Panasonic**, so the detectors judge sharpness where the camera focused. Flat single-colour regions are excluded with a standard-deviation threshold. In the interface, users can also **add a focus point by hand** on images without AF data; selected points are drawn in red, the others in black.
+
+## Score and speed
+
+A calculator combines the four detectors with weights into a **score from 0 to 100**, which is mapped to a label. On the full **KonIQ-10k** dataset the result was **54% accuracy**, with 171 of the 10,000 images confused between accepted and rejected. For speed, the detectors now **share their preprocessing** and **run in parallel threads**.
+
+## What it taught me
+
+Water and sky were still read as blur, and salt-and-pepper and structured noise went undetected. Each detector needed thresholds that worked for some photos and not others, and none of them could say whether a photo was *good*, only whether it was damaged. That is what led to my 2022 proposal: let a model learn quality from data instead of tuning thresholds by hand.
+
+## Links
+
+- [GSoC 2021 status report](https://community.kde.org/GSoC/2021/StatusReports/PhuocKhanhLE) on the KDE community wiki
+- Development branch: `gsoc21-image-quality-sorter` on invent.kde.org
+
+## Stack
+
+C++ · Qt · OpenCV · exiftool

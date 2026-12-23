@@ -239,8 +239,14 @@ const about: About = {
         role: "Google Summer of Code contributor",
         achievements: [
           <>
-            Developed deep learning models for aesthetic image quality assessment and integrated
-            them into the Image Quality Sorter of digiKam, KDE's open-source photo manager.
+            2021: rebuilt the classical detectors of digiKam's Image Quality Sorter (blur, noise,
+            exposure, compression) in C++, made them multithreaded, and added camera focus-point
+            support for Nikon, Canon, Sony and Panasonic.
+          </>,
+          <>
+            2022: developed deep learning models for aesthetic image quality assessment and
+            integrated them into the Image Quality Sorter of digiKam, KDE's open-source photo
+            manager.
           </>,
           <>
             Reframed aesthetic scoring as three-class classification and built a combined training
